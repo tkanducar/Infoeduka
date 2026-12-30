@@ -1,7 +1,17 @@
+using Infoeduka.Web.Data;
+using Microsoft.EntityFrameworkCore;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+var connectionString = builder.Configuration.GetConnectionString("Infoeduka")
+    ?? throw new InvalidOperationException("Nedostaje veza s bazom Infoeduka.");
+
+builder.Services.AddDbContext<InfoedukaDbContext>(options =>
+    options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
