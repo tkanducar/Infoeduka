@@ -1,30 +1,75 @@
 # Infoeduka
 
-Timski projekt iz kolegija **Projektni razvoj aplikacija (PRA)** — **Tim 02**.
+Timski projekt iz kolegija **Projektni razvoj aplikacija (PRA)**  
+**Tim 02 — Teo, Antonio i Danijel**
 
-Infoeduka je web aplikacija za upravljanje kolegijima, predavačima i obavijestima. Trenutno je dostupan početni MVC projekt i provjereno je njegovo lokalno pokretanje. Povezivanje s bazom, prijava i funkcionalnosti aplikacije slijede u nastavku razvoja.
+Infoeduka je web aplikacija za upravljanje kolegijima, predavačima, dodjelama i obavijestima. Razvijamo je u C# i ASP.NET Core MVC-u na .NET 11, uz Razor prikaze, EF Core 11 i SQL Server LocalDB.
+
+Na glavnoj grani dostupni su početni MVC projekt, SQL skripta za tablicu kolegija i EF Core konfiguracija. Lokalno su provjereni upis i dohvat kolegija iz baze. Popis i obrazac za dodavanje kolegija su u izradi.
 
 ## Preduvjeti
 
 - Visual Studio Community 2026, verzija 18.12 ili novija
 - Workload **ASP.NET and web development**
 - .NET 11 SDK
+- Git ili Git alati u Visual Studiju
+- SQL Server Express LocalDB i SQL Server Management Studio (SSMS) za rad s lokalnom bazom
 
-## Kloniranje i pokretanje
+## Kloniranje repozitorija
 
 1. U početnom prozoru Visual Studija odaberite **Clone a repository**.
-2. U polje za adresu repozitorija zalijepite `https://github.com/tkanducar/Infoeduka.git` i kliknite **Clone**.
-3. Otvorite rješenje `Infoeduka.slnx`.
-4. Na vrhu Visual Studija odaberite profil **https** i pritisnite **Ctrl+F5**.
-5. Ako Visual Studio pri prvom pokretanju zatraži potvrdu za lokalni ASP.NET Core HTTPS certifikat, potvrdite ga i nastavite.
+2. U polje za adresu repozitorija zalijepite `https://github.com/tkanducar/Infoeduka.git`.
+3. Odaberite lokalnu mapu i kliknite **Clone**.
+4. Otvorite rješenje `Infoeduka.slnx`.
 
-Kad se u pregledniku otvori početna stranica **Welcome** na adresi `https://localhost:<port>`, aplikacija radi. Broj porta može se razlikovati među računalima. Za pokretanje trenutne verzije nije potrebna baza podataka.
+Ako već imate lokalnu kopiju repozitorija, osvježite glavnu granu `master` prije nego otvorite novu granu za svoj zadatak.
 
-## Struktura projekta
+## Postavljanje lokalne baze
 
-- `Infoeduka.slnx` — zajedničko Visual Studio rješenje.
-- `Infoeduka.Web/` — web aplikacija u C# i ASP.NET Core MVC-u na .NET 11.
+Svaki član tima priprema svoju lokalnu bazu iz iste SQL skripte.
+
+1. Otvorite **SQL Server Management Studio (SSMS)**.
+2. U polje **Server name** upišite `(localdb)\MSSQLLocalDB`.
+3. Pod **Authentication** odaberite **Windows Authentication** i kliknite **Connect**.
+4. U SSMS-u otvorite skriptu [`Database/001_CreateCourseTable.sql`](Database/001_CreateCourseTable.sql) iz kloniranog repozitorija i pritisnite **F5**. Skripta stvara bazu `Infoeduka` i tablicu `dbo.Course` ako još ne postoje.
+5. Kliknite **New Query**, zalijepite upit ispod i pritisnite **F5**.
+
+   ```sql
+   SELECT Id, Name
+   FROM Infoeduka.dbo.Course;
+   ```
+
+Ako u rezultatima vidite stupce **Id** i **Name**, tablica je dostupna. Prazan rezultat je očekivan dok u svoju bazu ne unesete prvi kolegij.
+
+Veza aplikacije na LocalDB postavljena je u `Infoeduka.Web/appsettings.Development.json` pod ključem `ConnectionStrings:Infoeduka`.
+
+## Pokretanje aplikacije
+
+1. U Visual Studiju otvorite `Infoeduka.slnx`.
+2. Odaberite profil **https** na vrhu prozora.
+3. Pritisnite **Ctrl+F5**.
+4. Ako Visual Studio pri prvom pokretanju zatraži potvrdu za lokalni ASP.NET Core HTTPS certifikat, potvrdite ga i nastavite.
+
+Kad se u pregledniku otvori stranica **Welcome** na adresi `https://localhost:<port>`, aplikacija je pokrenuta. Broj porta može se razlikovati među računalima. Početnu stranicu možete pokrenuti bez baze, a za rad s kolegijima prvo izvršite SQL skriptu.
+
+## Struktura repozitorija
+
+| Putanja | Sadržaj |
+|---|---|
+| `Infoeduka.slnx` | Zajedničko Visual Studio rješenje |
+| `Infoeduka.Web/` | Web aplikacija u C# i ASP.NET Core MVC-u |
+| `Infoeduka.Web/Data/InfoedukaDbContext.cs` | EF Core kontekst za pristup bazi |
+| `Infoeduka.Web/Models/Course.cs` | Model kolegija |
+| `Database/001_CreateCourseTable.sql` | Skripta za bazu `Infoeduka` i tablicu `dbo.Course` |
 
 ## Timski rad
 
-Kod je na GitHubu, a zadatke i testne slučajeve pratimo u Azure Boardsu, u projektu **PRA-Tim02**. Za svaki zadatak otvorite zasebnu Git granu i po završetku napravite pull request.
+Zadatke, korisničke priče i testne slučajeve pratimo u **Azure Boardsu**, u projektu **PRA-Tim02**. Kod i pull requestove vodimo na GitHubu.
+
+1. Otvorite svoj zadatak u Azure Boardsu i provjerite što treba napraviti.
+2. Osvježite lokalni `master` i otvorite zasebnu granu za zadatak.
+3. Napravite izmjene i provjerite build te dio aplikacije koji ste mijenjali.
+4. Pošaljite granu na GitHub i otvorite pull request prema `masteru`. U opisu navedite Azure zadatak, što ste promijenili i što ste provjerili.
+5. Zatražite pregled od drugog člana tima prije spajanja.
+
+Za razvoj i demonstraciju koristimo izmišljene podatke. Lozinke, tokene i lokalne datoteke baze držimo izvan javnog repozitorija.
