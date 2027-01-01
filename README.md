@@ -42,6 +42,37 @@ Svaki član tima priprema svoju lokalnu bazu iz iste SQL skripte.
 Ako u rezultatima vidite stupce **Id** i **Name**, tablica je dostupna. Prazan rezultat je očekivan dok u svoju bazu ne unesete prvi kolegij.
 
 Veza aplikacije na LocalDB postavljena je u `Infoeduka.Web/appsettings.Development.json` pod ključem `ConnectionStrings:Infoeduka`.
+### Postavljanje Identity tablica i dodjela kolegija
+
+Nakon kreiranja baze Infoeduka i tablice dbo.Course potrebno je
+primijeniti ASP.NET Core Identity migracije.
+
+1. Ako alat dotnet-ef nije instaliran, instalirajte ga naredbom:
+
+   ```powershell
+   dotnet tool install --global dotnet-ef --version 11.0.1
+   ```
+
+2. U terminalu, iz glavne mape repozitorija, izvršite:
+
+   ```powershell
+   dotnet ef database update --project Infoeduka.Web --startup-project Infoeduka.Web --context InfoedukaIdentityDbContext -- --environment Development
+   ```
+
+3. U SSMS-u osvježite popis tablica baze Infoeduka i provjerite
+   postoje li Identity tablice.
+
+4. Otvorite skriptu `Database/002_CreateCourseLecturerTable.sql`
+   u SSMS-u i izvršite je pritiskom na F5.
+
+Skripta kreira tablicu dbo.CourseLecturer za povezivanje predavača
+i kolegija vezom više-na-više te sprječava duplicirane dodjele.
+
+Redoslijed postavljanja baze:
+
+1. 001_CreateCourseTable.sql
+2. Identity migracije
+3. 002_CreateCourseLecturerTable.sql
 
 ## Pokretanje aplikacije
 
