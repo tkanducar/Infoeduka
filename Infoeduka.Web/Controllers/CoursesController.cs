@@ -45,5 +45,46 @@ namespace Infoeduka.Web.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var course = _context.Courses.Find(id);
+
+            if (course == null)
+            {
+                return NotFound();
+            }
+
+            CourseEditViewModel model = new CourseEditViewModel();
+
+            model.Id = course.Id;
+            model.Name = course.Name;
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(CourseEditViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var course = _context.Courses.Find(model.Id);
+
+            if (course == null)
+            {
+                return NotFound();
+            }
+
+            course.Name = model.Name.Trim();
+
+            _context.SaveChanges();
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
