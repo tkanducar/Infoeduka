@@ -20,6 +20,7 @@ else
         <thead>
             <tr>
                 <th>Naziv</th>
+                <th>Akcije</th>
             </tr>
         </thead>
         <tbody>
@@ -27,6 +28,13 @@ else
             {
                 <tr>
                     <td>@course.Name</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@course.Id"
+                           class="btn btn-secondary">
+                            Uredi
+                        </a>
+                    </td>
                 </tr>
             }
         </tbody>
