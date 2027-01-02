@@ -41,6 +41,18 @@ public class AccountController : Controller
 
         var user = await _userManager.FindByEmailAsync(model.Email);
 
+        if (user is { MustChangePassword: true })
+        {
+            var passwordCheck = await _signInManager.CheckPasswordSignInAsync(
+                user, model.Password, lockoutOnFailure: true);
+
+            if (passwordCheck.Succeeded)
+            {
+                return View(nameof(ChangeTemporaryPassword),
+                    new ChangeTemporaryPasswordViewModel { Email = model.Email });
+            }
+        }
+
         if (user is { MustChangePassword: false })
         {
             var result = await _signInManager.PasswordSignInAsync(
@@ -61,6 +73,58 @@ public class AccountController : Controller
         }
 
         ModelState.AddModelError(string.Empty, "E-mail ili lozinka nisu ispravni.");
+        return View(model);
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeTemporaryPassword(
+    ChangeTemporaryPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _userManager.FindByEmailAsync(model.Email);
+
+        if (user is not { MustChangePassword: true })
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        var passwordCheck = await _signInManager.CheckPasswordSignInAsync(
+            user, model.CurrentPassword, lockoutOnFailure: true);
+
+        if (!passwordCheck.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, "E-mail ili lozinka nisu ispravni.");
+            return View(model);
+        }
+
+        if (model.NewPassword == model.CurrentPassword)
+        {
+            ModelState.AddModelError(nameof(model.NewPassword),
+                "Nova lozinka mora se razlikovati od privremene.");
+            return View(model);
+        }
+
+        user.MustChangePassword = false;
+
+        var result = await _userManager.ChangePasswordAsync(
+            user, model.CurrentPassword, model.NewPassword);
+
+        if (result.Succeeded)
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+
         return View(model);
     }
 
